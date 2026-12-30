@@ -1,6 +1,12 @@
 -- ============================================================================
 -- IronLog — Supabase 資料表與 Row Level Security (RLS) 初始化腳本
 -- 請複製以下全部內容，貼上至 Supabase 後台 -> SQL Editor 並點擊 Run 執行
+--
+-- 說明：public.workout_logs 同時支援：
+--   1. 重訓組數紀錄 (exercise, weight, reps, rpe)
+--   2. 有氧分鐘與設定紀錄 (__CARDIO__:: 編碼於 exercise, reps 儲存分鐘數, rpe 儲存強度)
+--   3. 每日練後日記與訓練想法 (__JOURNAL__:: 編碼於 exercise, 支援 INSERT / UPDATE / DELETE)
+-- 現有已建表的資料庫無須重新建表即可直接同步上述所有功能！
 -- ============================================================================
 
 -- 1. 建立 workout_logs 資料表

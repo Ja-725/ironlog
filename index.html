@@ -44,6 +44,10 @@
           <span id="header-today-sets">0 組</span>
           <span class="dot-divider">·</span>
           <span id="header-today-volume">0 kg</span>
+          <span id="header-today-cardio-wrap" class="header-cardio-inline hidden">
+            <span class="dot-divider">·</span>
+            <span id="header-today-cardio" class="header-cardio-text">0 分</span>
+          </span>
         </div>
       </div>
     </header>
@@ -76,147 +80,356 @@
     <main class="app-content">
       <!-- TAB 1: WORKOUT LOGGER -->
       <section id="tab-workout" class="tab-panel active">
-        <!-- Exercise Card -->
-        <div class="card">
-          <div class="card-header-row">
-            <label for="exercise-select" class="section-label">訓練動作</label>
-            <button type="button" id="toggle-add-exercise-btn" class="text-action-btn">+ 新增自訂動作</button>
-          </div>
-
-          <div class="select-wrapper">
-            <select id="exercise-select" class="ios-select"></select>
-          </div>
-
-          <!-- Custom Exercise Input Drawer -->
-          <div id="custom-exercise-drawer" class="custom-drawer hidden">
-            <input
-              type="text"
-              id="custom-exercise-input"
-              class="ios-input"
-              placeholder="輸入動作名稱（例：羅馬尼亞硬舉）"
-              maxlength="30"
-            />
-            <button type="button" id="save-custom-exercise-btn" class="btn-secondary">加入</button>
-          </div>
-
-          <!-- PR & Last Record Pill -->
-          <div class="pr-banner" id="pr-banner">
-            <div class="pr-item">
-              <span class="pr-tag">歷史 PR</span>
-              <strong id="pr-weight-value">尚無紀錄</strong>
-            </div>
-            <div class="pr-divider"></div>
-            <div class="pr-item">
-              <span class="pr-tag">最佳單組容量</span>
-              <strong id="pr-volume-value">--</strong>
-            </div>
-          </div>
-
-          <!-- Last Session Per-Set Breakdown for Selected Exercise -->
-          <div class="last-session-box" id="last-session-box">
-            <div class="last-session-header">
-              <div class="last-session-title-wrap">
-                <span class="last-session-title">上次訓練每組數據</span>
-                <span id="last-session-date-badge" class="last-session-badge">尚無紀錄</span>
-              </div>
-              <span id="last-session-summary" class="last-session-summary"></span>
-            </div>
-            <div id="last-session-sets-list" class="last-session-sets-list">
-              <div class="last-session-empty">此動作尚無歷史訓練紀錄</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Set Input Card -->
-        <div class="card">
-          <div class="input-group">
-            <div class="input-header">
-              <label for="weight-input" class="section-label">重量 (KG)</label>
-              <span class="quick-hint">步進 ±2.5 kg</span>
-            </div>
-            <div class="stepper-row">
-              <button type="button" class="stepper-btn" data-step-target="weight-input" data-step="-2.5">-2.5</button>
-              <input
-                type="number"
-                id="weight-input"
-                class="stepper-input"
-                value="60"
-                min="0"
-                max="1000"
-                step="0.5"
-                inputmode="decimal"
-              />
-              <button type="button" class="stepper-btn" data-step-target="weight-input" data-step="2.5">+2.5</button>
-            </div>
-          </div>
-
-          <div class="input-group">
-            <div class="input-header">
-              <label for="reps-input" class="section-label">次數 (REPS)</label>
-              <span class="quick-hint">步進 ±1 次</span>
-            </div>
-            <div class="stepper-row">
-              <button type="button" class="stepper-btn" data-step-target="reps-input" data-step="-1">−1</button>
-              <input
-                type="number"
-                id="reps-input"
-                class="stepper-input"
-                value="8"
-                min="1"
-                max="200"
-                step="1"
-                inputmode="numeric"
-              />
-              <button type="button" class="stepper-btn" data-step-target="reps-input" data-step="1">+1</button>
-            </div>
-          </div>
-
-          <div class="input-group">
-            <div class="input-header">
-              <label class="section-label">自覺強度 RPE <span class="optional-badge">選填 1-10</span></label>
-              <button type="button" id="clear-rpe-btn" class="text-action-btn muted">清除</button>
-            </div>
-            <div class="rpe-selector" id="rpe-selector">
-              <button type="button" class="rpe-pill" data-rpe="6">6</button>
-              <button type="button" class="rpe-pill" data-rpe="7">7</button>
-              <button type="button" class="rpe-pill" data-rpe="7.5">7.5</button>
-              <button type="button" class="rpe-pill" data-rpe="8">8</button>
-              <button type="button" class="rpe-pill" data-rpe="8.5">8.5</button>
-              <button type="button" class="rpe-pill" data-rpe="9">9</button>
-              <button type="button" class="rpe-pill" data-rpe="9.5">9.5</button>
-              <button type="button" class="rpe-pill" data-rpe="10">10</button>
-            </div>
-          </div>
-
-          <!-- Auto Rest Preset Selection -->
-          <div class="rest-preset-row">
-            <span class="rest-preset-label">完成後啟動計時：</span>
-            <div class="rest-preset-pills" id="auto-rest-selector">
-              <button type="button" class="preset-pill" data-rest="0">不自動</button>
-              <button type="button" class="preset-pill" data-rest="60">60s</button>
-              <button type="button" class="preset-pill active" data-rest="90">90s</button>
-              <button type="button" class="preset-pill" data-rest="120">120s</button>
-            </div>
-          </div>
-
-          <button type="button" id="add-set-btn" class="btn-primary">
-            <span>完成並紀錄此組</span>
+        <!-- iOS Segmented Mode Switcher: Strength / Cardio / Journal -->
+        <div class="mode-segmented-control" role="tablist" aria-label="訓練紀錄模式切換">
+          <button type="button" class="mode-segment-btn active" data-workout-mode="strength">
+            <span>🏋️ 重訓組數</span>
+          </button>
+          <button type="button" class="mode-segment-btn" data-workout-mode="cardio">
+            <span>🏃 有氧設定</span>
+          </button>
+          <button type="button" class="mode-segment-btn" data-workout-mode="journal">
+            <span>📝 練後日記</span>
+            <span id="journal-segment-dot" class="segment-dot hidden" aria-hidden="true"></span>
           </button>
         </div>
 
-        <!-- Today's Sets List -->
+        <!-- MODE PANEL A: STRENGTH TRAINING -->
+        <div id="workout-mode-strength" class="workout-mode-panel">
+          <!-- Exercise Card -->
+          <div class="card">
+            <div class="card-header-row">
+              <label for="exercise-select" class="section-label">訓練動作</label>
+              <button type="button" id="toggle-add-exercise-btn" class="text-action-btn">+ 新增自訂動作</button>
+            </div>
+
+            <div class="select-wrapper">
+              <select id="exercise-select" class="ios-select"></select>
+            </div>
+
+            <!-- Custom Exercise Input Drawer -->
+            <div id="custom-exercise-drawer" class="custom-drawer hidden">
+              <input
+                type="text"
+                id="custom-exercise-input"
+                class="ios-input"
+                placeholder="輸入動作名稱（例：羅馬尼亞硬舉）"
+                maxlength="30"
+              />
+              <button type="button" id="save-custom-exercise-btn" class="btn-secondary">加入</button>
+            </div>
+
+            <!-- PR & Last Record Pill -->
+            <div class="pr-banner" id="pr-banner">
+              <div class="pr-item">
+                <span class="pr-tag">歷史 PR</span>
+                <strong id="pr-weight-value">尚無紀錄</strong>
+              </div>
+              <div class="pr-divider"></div>
+              <div class="pr-item">
+                <span class="pr-tag">最佳單組容量</span>
+                <strong id="pr-volume-value">--</strong>
+              </div>
+            </div>
+
+            <!-- Last Session Per-Set Breakdown for Selected Exercise -->
+            <div class="last-session-box" id="last-session-box">
+              <div class="last-session-header">
+                <div class="last-session-title-wrap">
+                  <span class="last-session-title">上次訓練每組數據</span>
+                  <span id="last-session-date-badge" class="last-session-badge">尚無紀錄</span>
+                </div>
+                <span id="last-session-summary" class="last-session-summary"></span>
+              </div>
+              <div id="last-session-sets-list" class="last-session-sets-list">
+                <div class="last-session-empty">此動作尚無歷史訓練紀錄</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Set Input Card -->
+          <div class="card">
+            <div class="input-group">
+              <div class="input-header">
+                <label for="weight-input" class="section-label">重量 (KG)</label>
+                <span class="quick-hint">步進 ±2.5 kg</span>
+              </div>
+              <div class="stepper-row">
+                <button type="button" class="stepper-btn" data-step-target="weight-input" data-step="-2.5">-2.5</button>
+                <input
+                  type="number"
+                  id="weight-input"
+                  class="stepper-input"
+                  value="60"
+                  min="0"
+                  max="1000"
+                  step="0.5"
+                  inputmode="decimal"
+                />
+                <button type="button" class="stepper-btn" data-step-target="weight-input" data-step="2.5">+2.5</button>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <div class="input-header">
+                <label for="reps-input" class="section-label">次數 (REPS)</label>
+                <span class="quick-hint">步進 ±1 次</span>
+              </div>
+              <div class="stepper-row">
+                <button type="button" class="stepper-btn" data-step-target="reps-input" data-step="-1">−1</button>
+                <input
+                  type="number"
+                  id="reps-input"
+                  class="stepper-input"
+                  value="8"
+                  min="1"
+                  max="200"
+                  step="1"
+                  inputmode="numeric"
+                />
+                <button type="button" class="stepper-btn" data-step-target="reps-input" data-step="1">+1</button>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <div class="input-header">
+                <label class="section-label">自覺強度 RPE <span class="optional-badge">選填 1-10</span></label>
+                <button type="button" id="clear-rpe-btn" class="text-action-btn muted">清除</button>
+              </div>
+              <div class="rpe-selector" id="rpe-selector">
+                <button type="button" class="rpe-pill" data-rpe="6">6</button>
+                <button type="button" class="rpe-pill" data-rpe="7">7</button>
+                <button type="button" class="rpe-pill" data-rpe="7.5">7.5</button>
+                <button type="button" class="rpe-pill" data-rpe="8">8</button>
+                <button type="button" class="rpe-pill" data-rpe="8.5">8.5</button>
+                <button type="button" class="rpe-pill" data-rpe="9">9</button>
+                <button type="button" class="rpe-pill" data-rpe="9.5">9.5</button>
+                <button type="button" class="rpe-pill" data-rpe="10">10</button>
+              </div>
+            </div>
+
+            <!-- Auto Rest Preset Selection -->
+            <div class="rest-preset-row">
+              <span class="rest-preset-label">完成後啟動計時：</span>
+              <div class="rest-preset-pills" id="auto-rest-selector">
+                <button type="button" class="preset-pill" data-rest="0">不自動</button>
+                <button type="button" class="preset-pill" data-rest="60">60s</button>
+                <button type="button" class="preset-pill active" data-rest="90">90s</button>
+                <button type="button" class="preset-pill" data-rest="120">120s</button>
+              </div>
+            </div>
+
+            <button type="button" id="add-set-btn" class="btn-primary">
+              <span>完成並紀錄此組</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- MODE PANEL B: CARDIO TRAINING (MINUTES) -->
+        <div id="workout-mode-cardio" class="workout-mode-panel hidden">
+          <div class="card">
+            <div class="card-header-row">
+              <label for="cardio-select" class="section-label">有氧項目</label>
+              <button type="button" id="toggle-add-cardio-btn" class="text-action-btn cardio-accent-text">+ 新增自訂有氧</button>
+            </div>
+
+            <div class="select-wrapper cardio-select-wrapper">
+              <select id="cardio-select" class="ios-select"></select>
+            </div>
+
+            <!-- Custom Cardio Input Drawer -->
+            <div id="custom-cardio-drawer" class="custom-drawer hidden">
+              <input
+                type="text"
+                id="custom-cardio-input"
+                class="ios-input"
+                placeholder="輸入有氧項目（例：風扇車、游泳）"
+                maxlength="30"
+              />
+              <button type="button" id="save-custom-cardio-btn" class="btn-secondary btn-cardio-accent">加入</button>
+            </div>
+
+            <!-- Cardio Best & Last Session Banner -->
+            <div class="pr-banner cardio-banner">
+              <div class="pr-item">
+                <span class="pr-tag cardio-tag">最長單次紀錄</span>
+                <strong id="cardio-best-value">尚無紀錄</strong>
+              </div>
+              <div class="pr-divider cardio-divider"></div>
+              <div class="pr-item">
+                <span class="pr-tag cardio-tag">上次訓練時間</span>
+                <strong id="cardio-last-value">--</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="input-group">
+              <div class="input-header">
+                <label for="cardio-minutes-input" class="section-label">有氧時間 (分鐘)</label>
+                <span class="quick-hint">快速選擇或微調</span>
+              </div>
+              <div class="stepper-row cardio-stepper-row">
+                <button type="button" class="stepper-btn" data-step-target="cardio-minutes-input" data-step="-5">-5</button>
+                <button type="button" class="stepper-btn stepper-btn-sm" data-step-target="cardio-minutes-input" data-step="-1">-1</button>
+                <input
+                  type="number"
+                  id="cardio-minutes-input"
+                  class="stepper-input cardio-minutes-input"
+                  value="30"
+                  min="1"
+                  max="600"
+                  step="1"
+                  inputmode="numeric"
+                />
+                <button type="button" class="stepper-btn stepper-btn-sm" data-step-target="cardio-minutes-input" data-step="1">+1</button>
+                <button type="button" class="stepper-btn" data-step-target="cardio-minutes-input" data-step="5">+5</button>
+              </div>
+              <div class="cardio-preset-grid" id="cardio-minute-presets">
+                <button type="button" class="preset-pill" data-cardio-min="10">10 分</button>
+                <button type="button" class="preset-pill" data-cardio-min="15">15 分</button>
+                <button type="button" class="preset-pill" data-cardio-min="20">20 分</button>
+                <button type="button" class="preset-pill active" data-cardio-min="30">30 分</button>
+                <button type="button" class="preset-pill" data-cardio-min="45">45 分</button>
+                <button type="button" class="preset-pill" data-cardio-min="60">60 分</button>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <div class="input-header">
+                <label for="cardio-note-input" class="section-label">有氧設定備註 <span class="optional-badge">選填：坡度 / 速度 / 阻力 / 心率</span></label>
+              </div>
+              <input
+                type="text"
+                id="cardio-note-input"
+                class="ios-input"
+                placeholder="例：坡度 12 · 速度 4.5 km/h · Zone 2"
+                maxlength="60"
+              />
+            </div>
+
+            <div class="input-group">
+              <div class="input-header">
+                <label class="section-label">有氧強度 RPE <span class="optional-badge">選填 5-10</span></label>
+                <button type="button" id="clear-cardio-rpe-btn" class="text-action-btn muted">清除</button>
+              </div>
+              <div class="rpe-selector cardio-rpe-selector" id="cardio-rpe-selector">
+                <button type="button" class="rpe-pill cardio-rpe-pill" data-cardio-rpe="5">5</button>
+                <button type="button" class="rpe-pill cardio-rpe-pill" data-cardio-rpe="6">6</button>
+                <button type="button" class="rpe-pill cardio-rpe-pill" data-cardio-rpe="7">7</button>
+                <button type="button" class="rpe-pill cardio-rpe-pill" data-cardio-rpe="8">8</button>
+                <button type="button" class="rpe-pill cardio-rpe-pill" data-cardio-rpe="9">9</button>
+                <button type="button" class="rpe-pill cardio-rpe-pill" data-cardio-rpe="10">10</button>
+              </div>
+            </div>
+
+            <button type="button" id="add-cardio-btn" class="btn-primary btn-cardio-primary">
+              <span>🏃 完成並紀錄有氧</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- MODE PANEL C: DAILY WORKOUT JOURNAL & IN-WORKOUT THOUGHTS -->
+        <div id="workout-mode-journal" class="workout-mode-panel hidden">
+          <div class="card">
+            <div class="card-header-row">
+              <div class="journal-title-group">
+                <h2 class="card-title">訓練想法 &amp; 練後日記</h2>
+                <span id="journal-save-badge" class="status-pill">尚未撰寫</span>
+              </div>
+              <div class="journal-date-picker-wrap">
+                <input type="date" id="journal-date-input" class="journal-date-input" aria-label="選擇日記日期" />
+              </div>
+            </div>
+
+            <p class="card-desc">
+              組間休息時可在下方快速記下當下的動作感受或調整想法（自動帶入時間戳記），練完後再整理成當日練後日記。
+            </p>
+
+            <!-- Instant Mid-Workout Thought Capture -->
+            <div class="input-group">
+              <label for="quick-thought-input" class="section-label">💡 訓練中隨手記（組間當下想法）</label>
+              <div class="quick-thought-row">
+                <input
+                  type="text"
+                  id="quick-thought-input"
+                  class="ios-input"
+                  placeholder="例：第 2 組握距調窄一指，肩膀舒服很多..."
+                  maxlength="150"
+                />
+                <button type="button" id="add-quick-thought-btn" class="btn-secondary">＋記下</button>
+              </div>
+            </div>
+
+            <!-- Workout Mood / Condition Selector -->
+            <div class="input-group">
+              <div class="input-header">
+                <span class="section-label">今日訓練狀態 <span class="optional-badge">選填</span></span>
+                <button type="button" id="insert-timestamp-btn" class="text-action-btn">+ 插入當前時間</button>
+              </div>
+              <div class="mood-selector" id="journal-mood-selector">
+                <button type="button" class="mood-pill" data-mood="🔥 狀態絕佳">🔥 狀態絕佳</button>
+                <button type="button" class="mood-pill" data-mood="💪 穩定推進">💪 穩定推進</button>
+                <button type="button" class="mood-pill" data-mood="🎯 感受度佳">🎯 感受度佳</button>
+                <button type="button" class="mood-pill" data-mood="😮‍💨 略感疲勞">😮‍💨 略感疲勞</button>
+                <button type="button" class="mood-pill" data-mood="🧘 恢復調整">🧘 恢復調整</button>
+              </div>
+            </div>
+
+            <!-- Full Daily Journal Textarea -->
+            <div class="input-group">
+              <div class="input-header">
+                <label for="journal-textarea" class="section-label">📝 當日練後日記全文</label>
+                <span id="journal-draft-hint" class="quick-hint">輸入時自動暫存草稿</span>
+              </div>
+              <textarea
+                id="journal-textarea"
+                class="ios-textarea"
+                rows="6"
+                placeholder="記錄今天的訓練心得、重量突破、身體狀態或下次課表提醒..."
+              ></textarea>
+            </div>
+
+            <div class="journal-action-row">
+              <button type="button" id="save-journal-btn" class="btn-primary">
+                <span>💾 儲存當日日記</span>
+              </button>
+              <button type="button" id="delete-journal-btn" class="btn-danger-outline journal-delete-btn hidden">
+                <span>刪除</span>
+              </button>
+            </div>
+
+            <!-- Recent Past Journal Reference -->
+            <div id="recent-journal-ref" class="last-session-box hidden">
+              <div class="last-session-header">
+                <div class="last-session-title-wrap">
+                  <span class="last-session-title">上次訓練日記回顧</span>
+                  <span id="recent-journal-date" class="last-session-badge"></span>
+                </div>
+                <span id="recent-journal-mood" class="last-session-summary"></span>
+              </div>
+              <div id="recent-journal-content" class="recent-journal-text"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's Completed Sets, Cardio & Journal Summary -->
         <div class="card">
           <div class="card-header-row">
-            <h2 class="card-title">今日已完成組數</h2>
+            <h2 class="card-title">今日已完成紀錄</h2>
             <span id="today-date-label" class="muted-caption"></span>
           </div>
+
+          <!-- Quick Inline Journal Preview / Prompt on Today's Card -->
+          <div id="today-journal-preview-box" class="today-journal-preview"></div>
+
           <div id="today-sets-list" class="sets-list"></div>
         </div>
       </section>
 
       <!-- TAB 2: HISTORY & STATS -->
       <section id="tab-history" class="tab-panel">
-        <!-- Global Lifetime Stats -->
+        <!-- Global Lifetime Stats (2x2 Grid) -->
         <div class="stats-grid">
           <div class="stat-card">
             <span class="stat-label">累計總訓練量</span>
@@ -228,6 +441,67 @@
             <strong id="stat-total-sets" class="stat-value">0 <small>組</small></strong>
             <span id="stat-total-days" class="stat-sub">共 0 個訓練日</span>
           </div>
+          <div class="stat-card">
+            <span class="stat-label">累計有氧時間</span>
+            <strong id="stat-total-cardio" class="stat-value stat-value-cardio">0 <small>分鐘</small></strong>
+            <span id="stat-total-cardio-sub" class="stat-sub">0.0 小時 · 共 0 次</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">累計練後日記</span>
+            <strong id="stat-total-journals" class="stat-value stat-value-journal">0 <small>篇</small></strong>
+            <span id="stat-total-journals-sub" class="stat-sub">紀錄訓練想法與心得</span>
+          </div>
+        </div>
+
+        <!-- Monthly Workout & Cardio Calendar Card -->
+        <div class="card calendar-card" id="history-calendar-card">
+          <div class="calendar-header">
+            <div class="calendar-title-group">
+              <h2 id="cal-month-title" class="card-title">2026 年 12 月</h2>
+              <button type="button" id="cal-today-btn" class="cal-today-btn hidden">回到本月</button>
+            </div>
+            <div class="calendar-nav-btns">
+              <button type="button" id="cal-prev-month-btn" class="cal-nav-btn" aria-label="上個月">‹</button>
+              <button type="button" id="cal-next-month-btn" class="cal-nav-btn" aria-label="下個月">›</button>
+            </div>
+          </div>
+
+          <!-- Monthly Activity Summary -->
+          <div class="calendar-month-summary" id="cal-month-summary">
+            <span class="cal-summary-chip">本月運動 <strong id="cal-stat-active-days">0</strong> 天</span>
+            <span class="cal-summary-chip cal-chip-strength">🏋️ 健身 <strong id="cal-stat-strength-days">0</strong> 天</span>
+            <span class="cal-summary-chip cal-chip-cardio">🏃 有氧 <strong id="cal-stat-cardio-days">0</strong> 天</span>
+          </div>
+
+          <!-- Weekday Header -->
+          <div class="calendar-weekdays" aria-hidden="true">
+            <span>日</span>
+            <span>一</span>
+            <span>二</span>
+            <span>三</span>
+            <span>四</span>
+            <span>五</span>
+            <span>六</span>
+          </div>
+
+          <!-- Calendar Days Grid -->
+          <div id="calendar-days-grid" class="calendar-days-grid"></div>
+
+          <!-- Color Legend -->
+          <div class="calendar-legend">
+            <div class="calendar-legend-items">
+              <span class="legend-item"><i class="cal-dot dot-strength"></i>健身重訓</span>
+              <span class="legend-item"><i class="cal-dot dot-cardio"></i>有氧訓練</span>
+              <span class="legend-item"><i class="cal-dot dot-journal"></i>練後日記</span>
+            </div>
+            <span class="legend-hint">點擊日期可檢視明細</span>
+          </div>
+        </div>
+
+        <!-- Active Calendar Date Filter Bar -->
+        <div id="calendar-filter-bar" class="calendar-filter-bar hidden">
+          <span id="calendar-filter-text">📅 正在檢視單日明細</span>
+          <button type="button" id="clear-calendar-filter-btn" class="text-action-btn">顯示全部日期</button>
         </div>
 
         <!-- Grouped By Date Container -->
